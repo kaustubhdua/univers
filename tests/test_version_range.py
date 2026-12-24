@@ -459,6 +459,7 @@ def test_version_range_lexicographic():
     assert LexicographicVersion(None) in VersionRange.from_string("vers:lexicographic/*")
     assert LexicographicVersion("ABC") in VersionRange.from_string("vers:lexicographic/>abc|<=None")
 
+
 @pytest.mark.parametrize(
     "vers",
     [
