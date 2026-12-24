@@ -47,10 +47,8 @@ class IntdotVersion:
         match = re.match(IntdotVersion.VERSION_PATTERN, version)
 
         if match:
-            version_labels = match.group(1)
-            return version_labels
-        else:
-            raise InvalidVersionError(version)
+            return tuple(int(label) for label in match.group(1).split("."))
+        raise InvalidVersionError(version)
 
     def __cmp__(self, other):
         """
@@ -70,40 +68,13 @@ class IntdotVersion:
         lhlabels = self.extract_numeric_labels(self.original)
         rhlabels = self.extract_numeric_labels(other.original)
 
-        if lhlabels == rhlabels:
-            return 0
+        for index in range(max(len(lhlabels), len(rhlabels))):
+            lhs = lhlabels[index] if index < len(lhlabels) else 0
+            rhs = rhlabels[index] if index < len(rhlabels) else 0
 
-        lhsize = len(lhlabels)
-        rhsize = len(rhlabels)
-
-        if lhsize > rhsize:
-            limit = lhsize
-        else:
-            limit = rhsize
-
-        limit -= 1
-
-        i = 0
-
-        while i <= limit:
-            try:
-                lhs = lhlabels[i]
-            except IndexError:
-                lhs = 0
-
-            try:
-                rhs = rhlabels[i]
-            except IndexError:
-                rhs = 0
-
-            i += 1
-
-            if lhs == rhs:
-                continue
-
-            if int(lhs) > int(rhs):
+            if lhs > rhs:
                 return 1
-            if int(lhs) < int(rhs):
+            if lhs < rhs:
                 return -1
         return 0
 
