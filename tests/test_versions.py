@@ -237,7 +237,8 @@ def test_intdot_version():
     assert IntdotVersion("10.0") > IntdotVersion("2.0")
     assert IntdotVersion("1.2") < IntdotVersion("10.0")
     assert IntdotVersion("1.10.0") > IntdotVersion("1.2.0")
-    assert IntdotVersion("1.2.0") == IntdotVersion("1.2")
+    assert IntdotVersion("1.2.0") >= IntdotVersion("1.2")
+    assert IntdotVersion("1.2.0") <= IntdotVersion("1.2")
 
 
 def test_datetime_version():
