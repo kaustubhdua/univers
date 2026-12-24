@@ -458,3 +458,15 @@ def test_version_range_lexicographic():
     assert LexicographicVersion(-123) in VersionRange.from_string("vers:lexicographic/<~")
     assert LexicographicVersion(None) in VersionRange.from_string("vers:lexicographic/*")
     assert LexicographicVersion("ABC") in VersionRange.from_string("vers:lexicographic/>abc|<=None")
+
+@pytest.mark.parametrize(
+    "vers",
+    [
+        "vers:pypi/>=1.0|<2.0",
+        "vers:pypi/ >=1.0 | <2.0 ",
+        "vers:pypi/\t>=1.0\t|\t<2.0\t",
+        "vers:pypi/ >=1.0\n|\n<2.0 ",
+    ],
+)
+def test_version_range_from_string_ignores_whitespace_around_pipe_separators(vers):
+    assert str(VersionRange.from_string(vers)) == "vers:pypi/>=1.0|<2.0"
