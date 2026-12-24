@@ -5,6 +5,7 @@
 # Visit https://aboutcode.org and https://github.com/aboutcode-org/univers for support and download.
 
 from univers.version_constraint import VersionConstraint
+from univers.version_range import IntdotVersionRange
 from univers.versions import AlpineLinuxVersion
 from univers.versions import ArchLinuxVersion
 from univers.versions import ComposerVersion
@@ -239,6 +240,7 @@ def test_intdot_version():
     assert IntdotVersion("1.10.0") > IntdotVersion("1.2.0")
     assert IntdotVersion("1.2.0") >= IntdotVersion("1.2")
     assert IntdotVersion("1.2.0") <= IntdotVersion("1.2")
+    assert IntdotVersion("10.0") not in IntdotVersionRange.from_string("vers:intdot/<2.0")
 
 
 def test_datetime_version():
