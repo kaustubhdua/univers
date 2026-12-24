@@ -233,6 +233,12 @@ def test_intdot_version():
     assert IntdotVersion("1.2.3.4.6-pre") <= IntdotVersion("2.2.3.4.5-10")
     assert IntdotVersion("1.2.3.4.6-pre") <= IntdotVersion("2.2.3.4.5-10")
 
+    # Numeric components must be compared as integers, not as characters.
+    assert IntdotVersion("10.0") > IntdotVersion("2.0")
+    assert IntdotVersion("1.2") < IntdotVersion("10.0")
+    assert IntdotVersion("1.10.0") > IntdotVersion("1.2.0")
+    assert IntdotVersion("1.2.0") == IntdotVersion("1.2")
+
 
 def test_datetime_version():
     assert DatetimeVersion("2023-10-28T18:30:00Z") == DatetimeVersion("2023-10-28T18:30:00Z")
