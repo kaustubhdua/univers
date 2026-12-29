@@ -78,3 +78,9 @@ def test_wrong_range_syntax():
     # https://github.com/conan-io/conan/issues/12692
     with pytest.raises(ConanException):
         VersionRange(">= 1.0")
+
+
+@pytest.mark.parametrize("expression", [">", "<", ">=", "<=", ">1.2 <"])
+def test_comparison_operator_requires_version(expression):
+    with pytest.raises(ConanException, match="Error parsing version range"):
+        ConanVersionRange.from_native(expression)

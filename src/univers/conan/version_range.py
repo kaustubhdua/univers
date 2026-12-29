@@ -35,10 +35,9 @@ class _ConditionSet:
             index = 0
         else:
             index = 1
-        if operator in (">", "<"):
-            if expression[1] == "=":
-                operator += "="
-                index = 2
+        if operator in (">", "<") and expression.startswith("=", index):
+            operator += "="
+            index = 2
         version = expression[index:]
         if version == "":
             raise ConanException(f"Error parsing version range {expression}")
