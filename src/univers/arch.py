@@ -139,14 +139,16 @@ def split_depends(deps: List[str]) -> Dict[str, Set[str]]:
 
 
 def split_optdepends(deps: List[str]) -> Dict[str, Set[str]]:
+    """Group optional dependency descriptions by requirement, including any epoch."""
     r: Dict[str, Set[str]] = {}
     for d in deps:
-        if ":" in d:
-            a, b = d.split(":", 1)
-            a, b = a.strip(), b.strip()
-        else:
-            a, b = d.strip(), ""
-        e = r.setdefault(a, set())
-        if b:
-            e.add(b)
+        requirement, _, description = d.partition(":")
+        # In tool>=2:1.4: reason, the first colon belongs to the version.
+        if description and not description[0].isspace() and re.search(r"[<>=][0-9]+$", requirement):
+            version, _, description = description.partition(":")
+            requirement = f"{requirement}:{version}"
+        descriptions = r.setdefault(requirement.strip(), set())
+        description = description.strip()
+        if description:
+            descriptions.add(description)
     return r
