@@ -172,6 +172,11 @@ def test_gentoo_version():
     assert GentooVersion("1.2.3") != GentooVersion("1.2.4")
     assert GentooVersion.is_valid("1.2.3")
     assert not GentooVersion.is_valid("1.2.3a-1-a")
+    assert GentooVersion.is_valid("1.2.3-r1")
+    # nothing can follow the revision
+    assert not GentooVersion.is_valid("1.2.3-r1foo")
+    assert not GentooVersion.is_valid("1.2.3-r1.5")
+    assert not GentooVersion.is_valid("1.2.3-r1_p2")
 
 
 def test_alpine_linux_version():
@@ -183,6 +188,7 @@ def test_alpine_linux_version():
     assert AlpineLinuxVersion("1.2.3-r1") <= AlpineLinuxVersion("1.2.3-r1")
     assert AlpineLinuxVersion.is_valid("1.2.3-r1")
     assert not AlpineLinuxVersion.is_valid("007")
+    assert not AlpineLinuxVersion.is_valid("1.2.3-r1foo")
 
 
 def test_composer_version():
