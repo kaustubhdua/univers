@@ -434,52 +434,31 @@ def simplify_constraints(constraints):
     if not constraints:
         return unequal_constraints
 
-    # Iterate over the current and next contiguous constraints of this list:
-    i = 0
-    j = 0
+    # Iterate over the constraints and compare each with the last one kept so far:
+    simplified = []
+    for constraint in constraints:
+        comparator = constraint.comparator
 
-    while i < len(constraints) - 1:
-        j = i + 1
+        # If previous comparator is ">" or ">=" and current comparator is "=", ">" or ">=",
+        # discard current constraint
+        if (
+            simplified
+            and simplified[-1].comparator in (">", ">=")
+            and comparator in ("=", ">", ">=")
+        ):
+            continue
 
-        cur = constraints[i]
-        nxt = constraints[j]
-        cur_comp = cur.comparator
-        nxt_comp = nxt.comparator
+        # If current comparator is "<" or "<=", discard every previous contiguous
+        # constraint where the comparator is "=", "<" or "<="
+        if comparator in ("<", "<="):
+            while simplified and simplified[-1].comparator in ("=", "<", "<="):
+                simplified.pop()
 
-        # If current comparator is ">" or ">=" and next comparator is "=", ">" or ">=",
-        if cur_comp in (">", ">=") and nxt_comp in ("=", ">", ">="):
-            # discard next constraint
-            constraints.pop(j)
+        simplified.append(constraint)
 
-        # If current comparator is "=", "<" or "<="  and next comparator is <" or <=",
-        if cur_comp in ("=", "<", "<=") and nxt_comp in ("<", "<="):
-            # discard current constraint
-            constraints.pop(i)
-            # Previous constraint becomes current if if exists.
-            if i > 0:
-                i -= 1
-
-        # If there is a previous constraint:
-        if i > 0:
-
-            prv = constraints[i - 1]
-            prv_comp = prv.comparator
-
-            # If previous comparator is ">" or ">=" and current comparator is "=", ">" or ">=",
-            if prv_comp in (">", ">=") and cur_comp in ("=", ">", ">="):
-                # discard current constraint
-                constraints.pop(i)
-
-            # If previous comparator is "=", "<" or "<=" and current comparator is <" or <=",
-            if prv_comp in ("=", "<", "<=") and cur_comp in ("<", "<="):
-                # discard previous constraint.
-                constraints.pop(i - 1)
-
-        i += 1
-
-    # Concatenate the "unequal constraints" list and the filtered "constraints" list
+    # Concatenate the "unequal constraints" list and the "simplified" list
     # Sort by version and return.
-    return sorted(set(unequal_constraints + constraints))
+    return sorted(set(unequal_constraints + simplified))
 
 
 class InvalidConstraintsError(Exception):

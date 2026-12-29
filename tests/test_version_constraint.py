@@ -8,6 +8,7 @@ import pytest
 
 from univers import versions
 from univers.version_constraint import VersionConstraint
+from univers.version_range import VersionRange
 
 
 @pytest.mark.parametrize(
@@ -96,3 +97,19 @@ def test_invalid_vers_comparator_prefixes(spec):
             string=spec,
             version_class=versions.SemverVersion,
         )
+
+
+@pytest.mark.parametrize(
+    "vers, expected",
+    [
+        ("vers:pypi/3|6|<7", "vers:pypi/<7"),
+        ("vers:pypi/1|2|3|<=4|5", "vers:pypi/<=4|5"),
+        ("vers:pypi/<1|2|<3|>4", "vers:pypi/<3|>4"),
+        ("vers:pypi/>1|2|>3|4|<5", "vers:pypi/>1|<5"),
+        ("vers:pypi/1|!=2|3|<4", "vers:pypi/!=2|<4"),
+        ("vers:pypi/1|2|>=3", "vers:pypi/1|2|>=3"),
+    ],
+)
+def test_simplify_discards_all_redundant_constraints(vers, expected):
+    vers_range = VersionRange.from_string(vers, simplify=True, validate=True)
+    assert str(vers_range) == expected
