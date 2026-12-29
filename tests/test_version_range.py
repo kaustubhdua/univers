@@ -353,6 +353,26 @@ def test_build_range_from_snyk_advisory_string_spaced():
     assert str(vr) == expected
 
 
+@pytest.mark.parametrize(
+    "scheme, expression, expected",
+    [
+        ("maven", "[1.2.3]", "vers:maven/1.2.3"),
+        ("nuget", " [1.2.3] ", "vers:nuget/1.2.3"),
+        ("npm", "[1.2.3]", "vers:npm/1.2.3"),
+        ("maven", "[1.2.3],[2.0.0,2.1.0)", "vers:maven/1.2.3|>=2.0.0|<2.1.0"),
+        ("maven", ["(,1.0)", "[2.0]"], "vers:maven/<1.0|2.0"),
+    ],
+)
+def test_build_range_from_snyk_advisory_string_exact_version(scheme, expression, expected):
+    assert str(build_range_from_snyk_advisory_string(scheme, expression)) == expected
+
+
+@pytest.mark.parametrize("expression", ["(1.2.3)", "[1.2.3)", "(1.2.3]", "[]", "[1.0][2.0]"])
+def test_build_range_from_snyk_advisory_string_rejects_invalid_exact_version(expression):
+    with pytest.raises(ValueError):
+        build_range_from_snyk_advisory_string("maven", expression)
+
+
 def test_version_range_normalize_case1():
     known_versions = ["4.0.0", "3.0.0", "1.0.0", "2.0.0", "1.3.0", "1.1.0", "1.2.0"]
 

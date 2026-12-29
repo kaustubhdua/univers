@@ -1352,17 +1352,32 @@ vers_by_snyk_native_comparators = {
 def split_req_bracket_notation(string):
     """
     Return a tuple of (vers comparator, version) strings given an bracket notation
-    version requirement ``string`` such as "(2.3" or "3.9]"
+    version requirement ``string`` such as "(2.3" or "3.9]". A single version
+    enclosed in square brackets such as "[2.3]" is an exact version.
 
     For example::
 
     >>> assert split_req_bracket_notation(" 2.3 ]") == ("<=", "2.3")
     >>> assert split_req_bracket_notation("( 3.9") == (">", "3.9")
+    >>> assert split_req_bracket_notation("[2.3]") == ("=", "2.3")
     """
     comparators_front = {"(": ">", "[": ">="}
     comparators_rear = {")": "<", "]": "<="}
 
     constraint_string = remove_spaces(string).strip()
+
+    if constraint_string.startswith(tuple(comparators_front)) and constraint_string.endswith(
+        tuple(comparators_rear)
+    ):
+        # A version enclosed on both ends is exact and only valid as "[2.3]".
+        version = constraint_string[1:-1]
+        if (
+            not version
+            or constraint_string != f"[{version}]"
+            or any(bracket in version for bracket in "[]()")
+        ):
+            raise ValueError(f"Invalid exact version requirement: {string!r}")
+        return "=", version
 
     for native_comparator, vers_comparator in comparators_front.items():
         if constraint_string.startswith(native_comparator):
@@ -1387,6 +1402,7 @@ def build_range_from_snyk_advisory_string(scheme: str, string: Union[str, List])
         "[3.0.0,3.1.25)"
         "(,9.21]"
         "[1.4.5,)"
+        "[1.4.5]"
 
     For example::
 
