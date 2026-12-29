@@ -4,6 +4,8 @@
 #
 # Visit https://aboutcode.org and https://github.com/aboutcode-org/univers for support and download.
 
+import pytest
+
 from univers.version_constraint import VersionConstraint
 from univers.versions import AlpineLinuxVersion
 from univers.versions import ArchLinuxVersion
@@ -14,6 +16,7 @@ from univers.versions import EnhancedSemanticVersion
 from univers.versions import GentooVersion
 from univers.versions import GolangVersion
 from univers.versions import IntdotVersion
+from univers.versions import InvalidVersion
 from univers.versions import LexicographicVersion
 from univers.versions import MavenVersion
 from univers.versions import NginxVersion
@@ -156,6 +159,9 @@ def test_nuget_version():
     assert NugetVersion("1") == NugetVersion("1.0")
     assert NugetVersion.is_valid("1.2.3")
     assert not NugetVersion.is_valid("1.2.3a-1-a")
+    assert not NugetVersion.is_valid("abc")
+    with pytest.raises(InvalidVersion):
+        NugetVersion("abc")
 
 
 def test_rpm_version():
