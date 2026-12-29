@@ -48,6 +48,16 @@ class DebianVersionTest(TestCase):
         self.assertRaises(ValueError, Version.from_string, "1a:0")
         self.assertRaises(ValueError, Version.from_string, "0:a.0.0-foo")
 
+    def test_reject_empty_revision(self):
+        for text in ("1-", "2:1.0-beta-"):
+            with self.subTest(version=text):
+                self.assertFalse(Version.is_valid(text))
+                self.assertRaises(ValueError, Version.from_string, text)
+
+    def test_last_hyphen_separates_revision(self):
+        assert Version.from_string("2:1.0-beta-2").tuple() == (2, "1.0-beta", "2")
+        assert Version.from_string("1--1").tuple() == (0, "1-", "1")
+
     def test_Version_from_string_tuples(self):
         assert Version.from_string("00").tuple() == (0, "00", "0")
         assert Version.from_string("00-00").tuple() == (0, "00", "00")

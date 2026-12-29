@@ -181,6 +181,8 @@ is_valid_debian_version = re.compile(
     # If there is no debian_revision then hyphens are not allowed in version.
     r"[A-Za-z0-9\.\+\~]+-[A-Za-z0-9\+\.\~]+"
     r")?"
+    # The last hyphen separates the revision, which must be nonempty.
+    r"(?<!-)"
     r"$"
 ).match
 
