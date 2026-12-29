@@ -709,5 +709,50 @@
       ]
     },
     "expected_output": false
+  },
+  {
+    "description": "The first component is compared as an integer, even with a leading zero.",
+    "test_group": "advanced",
+    "test_type": "comparison",
+    "input": {
+      "input_scheme": "gentoo",
+      "versions": [
+        "09.1",
+        "2.0"
+      ]
+    },
+    "expected_output": [
+      "2.0",
+      "09.1"
+    ]
+  },
+  {
+    "description": "The first component is compared as an integer, even with a leading zero.",
+    "test_group": "advanced",
+    "test_type": "comparison",
+    "input": {
+      "input_scheme": "gentoo",
+      "versions": [
+        "010",
+        "09"
+      ]
+    },
+    "expected_output": [
+      "09",
+      "010"
+    ]
+  },
+  {
+    "description": "The first component is compared as an integer, even with a leading zero.",
+    "test_group": "advanced",
+    "test_type": "equality",
+    "input": {
+      "input_scheme": "gentoo",
+      "versions": [
+        "01.2",
+        "1.2"
+      ]
+    },
+    "expected_output": true
   }
 ]
