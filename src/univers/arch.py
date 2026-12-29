@@ -75,13 +75,15 @@ def vercmp(v1: str, v2: str) -> int:
             t1 = get_type(p1)
             t2 = get_type(p2)
             if t1 != t2:
-                if t1 == digit:
-                    return 1
-                elif t2 == digit:
-                    return -1
-                elif t1 == other:
+                # A separator sorts after a digit or letter: as in pacman, where the
+                # longest separator wins, "1.0rc1" is older than "1.0rc.1".
+                if t1 == other:
                     return 1
                 elif t2 == other:
+                    return -1
+                elif t1 == digit:
+                    return 1
+                elif t2 == digit:
                     return -1
             elif t1 == other:
                 ret = cmp(len(p1), len(p2))

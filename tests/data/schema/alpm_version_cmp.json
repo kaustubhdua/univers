@@ -646,5 +646,53 @@
       ]
     },
     "expected_output": true
+  },
+  {
+    "description": "Compare a separator with a digit after a letter, like pacman vercmp.",
+    "test_group": "advanced",
+    "test_type": "comparison",
+    "input": {
+      "input_scheme": "alpm",
+      "versions": [
+        "1.0rc.1",
+        "1.0rc1"
+      ]
+    },
+    "expected_output": [
+      "1.0rc1",
+      "1.0rc.1"
+    ]
+  },
+  {
+    "description": "Compare a separator with a digit after a letter, like pacman vercmp.",
+    "test_group": "advanced",
+    "test_type": "comparison",
+    "input": {
+      "input_scheme": "alpm",
+      "versions": [
+        "1.0rc.1",
+        "1.0rc9"
+      ]
+    },
+    "expected_output": [
+      "1.0rc9",
+      "1.0rc.1"
+    ]
+  },
+  {
+    "description": "Compare a separator with a digit after a letter, like pacman vercmp.",
+    "test_group": "advanced",
+    "test_type": "comparison",
+    "input": {
+      "input_scheme": "alpm",
+      "versions": [
+        "2.0b_1-1",
+        "2.0b1-1"
+      ]
+    },
+    "expected_output": [
+      "2.0b1-1",
+      "2.0b_1-1"
+    ]
   }
 ]
